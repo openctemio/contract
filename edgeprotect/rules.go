@@ -144,4 +144,15 @@ var DefaultRules = []Rule{
 		All: []Marker{{Header: "X-Sucuri-Id"}}},
 	{ID: "sucuri.server", Vendor: Sucuri, State: Fronted,
 		All: []Marker{{Header: "Server", HeaderContains: "sucuri"}}},
+
+	// Vercel (its firewall's documented response header; the checkpoint
+	// page's wording).
+	{ID: "vercel.mitigated-challenge", Vendor: Vercel, State: Challenged,
+		All: []Marker{{Header: "X-Vercel-Mitigated", HeaderContains: "challenge"}}},
+	{ID: "vercel.mitigated-deny", Vendor: Vercel, State: Blocked,
+		All: []Marker{{Header: "X-Vercel-Mitigated", HeaderContains: "deny"}}},
+	{ID: "vercel.checkpoint-page", Vendor: Vercel, State: Challenged, Status: []int{403, 429},
+		All: []Marker{{Title: "vercel security checkpoint"}, {Header: "Server", HeaderContains: "vercel"}}},
+	{ID: "vercel.id", Vendor: Vercel, State: Fronted,
+		All: []Marker{{Header: "X-Vercel-Id"}}},
 }
