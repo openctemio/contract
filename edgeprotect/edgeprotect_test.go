@@ -53,6 +53,18 @@ func TestClassifyVendorFixtures(t *testing.T) {
 			h("Server: cloudflare"), "Shop", `<script defer src="/cdn-cgi/challenge-platform/scripts/jsd/main.js"></script>`,
 			Verdict{Cloudflare, Fronted, "cloudflare.server"}},
 
+		{"vercel challenge header", 403,
+			h("Server: Vercel", "X-Vercel-Id: fra1::abcd", "X-Vercel-Mitigated: challenge", "Retry-After: 0"),
+			"Vercel Security Checkpoint", `<p>We're verifying your browser</p>`,
+			Verdict{Vercel, Challenged, "vercel.mitigated-challenge"}},
+		{"vercel checkpoint page without the header", 429, h("Server: Vercel"),
+			"Vercel Security Checkpoint", "",
+			Verdict{Vercel, Challenged, "vercel.checkpoint-page"}},
+		{"vercel firewall deny", 403, h("Server: Vercel", "X-Vercel-Mitigated: deny"), "", "Forbidden",
+			Verdict{Vercel, Blocked, "vercel.mitigated-deny"}},
+		{"vercel fronted real content", 200, h("Server: Vercel", "X-Vercel-Id: fra1::abcd"), "Shop", "<html>hello</html>",
+			Verdict{Vercel, Fronted, "vercel.id"}},
+
 		{"aws waf challenge", 202, h("X-Amzn-Waf-Action: challenge", "Server: CloudFront"), "", "",
 			Verdict{CloudFront, Challenged, "aws-waf.challenge"}},
 		{"aws waf captcha", 405, h("X-Amzn-Waf-Action: captcha"), "", "",

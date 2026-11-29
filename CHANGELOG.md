@@ -4,6 +4,10 @@ All notable changes to this module. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+### Added: edgeprotect knows Vercel's firewall
+
+- `edgeprotect.Vendor` `vercel`: a challenge (`X-Vercel-Mitigated: challenge`, or the checkpoint page served by Vercel with 403/429), a deny (`X-Vercel-Mitigated: deny`) and the fronted marker (`X-Vercel-Id`). A scanner match on Vercel's checkpoint page was read as the application's answer.
+
 ### Added: lookup.ct@1 (Certificate Transparency lookup)
 
 - New capability `lookup.ct@1` in the taxonomy: routed, cross-cutting (the platform's certificate monitoring runs it; it is no workflow node), phase `discover.passive`, tier 0, in `root_domain`, out `hostname`. No packet reaches the domain's hosts; the sensor asks public CT search services only.

@@ -65,6 +65,7 @@ const (
 	DataDome   = "datadome"
 	PerimeterX = "perimeterx"
 	Sucuri     = "sucuri"
+	Vercel     = "vercel"
 )
 
 // Bounds of what Classify reads.
