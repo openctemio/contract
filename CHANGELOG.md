@@ -4,6 +4,16 @@ All notable changes to this module. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+### Added: syncfeed (sync-feed/v1)
+
+- New module `github.com/openctemio/contract/syncfeed` (Go 1.26, depends only on the root module): the contract between an attack-surface source outside a customer network and a platform inside it. Neither side listens on a port: objects pass through a mailbox (an object store bucket, an HTTPS outbox, a directory).
+- Objects: `Seal` signs with the writer's Ed25519 key and seals with HPKE (ML-KEM-768+X25519, HKDF-SHA256, ChaCha20-Poly1305) to the reader's pinned key; the signature and the HPKE info bind the kind, the link and the sequence number, so a renamed, moved or re-labelled object does not open. `Open` checks the pinned signer. Object names hold a link token (a hash of the link id) and a zero-padded sequence number, nothing else; `ValidName` refuses any other path.
+- `Cursor.Advance` accepts only the next sequence number that names the previous object's digest, and refuses replay, rollback, gaps, forks and issue times ahead of the clock.
+- `Scope` is the only document that leaves the platform: public roots, public ranges, exclusions, the subset allowed active checks, the pace, the applied page, a resync request and an expiry. `BuildScope` leaves out internal addresses, internal names (single labels, `.local`, `.internal`, `.corp`, `home.arpa` and other special-use names) and ranges that overlap an internal block, and lists each; `Scope.Validate` refuses a document that holds one. `InScope`, `AddrInScope` and `ActiveAllowed` are the checks the edge applies; exclusions win.
+- `Page` carries CTIS reports (bounded, decoded by the receiver), `Gone` entries ("not seen", never "fixed") and the source adapter that produced them. `DecodePage` and `DecodeScope` bound the compressed and decompressed size and the JSON depth, and refuse unknown members and trailing data.
+- Pairing with one code: `NewPairingCode` (80 bits), `SealOffer`/`OpenOffer` (AES-256-GCM under a key derived from the code, signed by the platform's link key, 30 minutes), `SealHello`/`OpenHello`, and `PairingCheck`, the 12-digit check both sides show so a person can confirm that no key was swapped.
+- Fuzz targets for `Open`, `DecodePage`/`DecodeScope` and `OpenOffer`.
+
 ### Added: edgeprotect knows Vercel's firewall
 
 - `edgeprotect.Vendor` `vercel`: a challenge (`X-Vercel-Mitigated: challenge`, or the checkpoint page served by Vercel with 403/429), a deny (`X-Vercel-Mitigated: deny`) and the fronted marker (`X-Vercel-Id`). A scanner match on Vercel's checkpoint page was read as the application's answer.

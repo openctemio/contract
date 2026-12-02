@@ -34,6 +34,7 @@ jobs:
         run: |
           go test -race ./...
           (cd transfer && go test -race ./...)
+          (cd syncfeed && go test -race ./...)
 
       # The tag must be vMAJOR.MINOR.PATCH, its major must match the module
       # path (v1 has no /vN suffix, v2+ needs /vN), and CHANGELOG.md must
