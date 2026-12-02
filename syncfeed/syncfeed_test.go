@@ -470,3 +470,16 @@ func TestWriterOf(t *testing.T) {
 		}
 	}
 }
+
+func TestSealChainedDigestMatchesOpen(t *testing.T) {
+	edge, plat := newParty(t), newParty(t)
+	a := Address{Kind: KindPage, Link: link(t), Seq: 1}
+	obj, d, err := SealChained(edge.sign, plat.dec.Public(), SealInput{Addr: a, IssuedAt: t0, Body: []byte("b")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	op, err := Open([]*DecryptionKey{plat.dec}, pin(t, edge), a, obj)
+	if err != nil || op.Digest != d {
+		t.Fatalf("digest differs: %v", err)
+	}
+}

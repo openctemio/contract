@@ -131,14 +131,22 @@ type SealInput struct {
 // Seal signs the object with the writer's key and seals it to the reader's
 // encryption key.
 func Seal(signer *Signer, to *EncryptionKey, in SealInput) ([]byte, error) {
+	obj, _, err := SealChained(signer, to, in)
+	return obj, err
+}
+
+// SealChained is Seal that also returns the object's digest, which the
+// writer names as Prev in its next object.
+func SealChained(signer *Signer, to *EncryptionKey, in SealInput) ([]byte, [32]byte, error) {
+	var none [32]byte
 	if signer == nil || to == nil || !in.Addr.valid() {
-		return nil, fmt.Errorf("%w: address or keys", ErrMalformed)
+		return nil, none, fmt.Errorf("%w: address or keys", ErrMalformed)
 	}
 	if len(in.Body) > MaxBody {
-		return nil, fmt.Errorf("%w: body over %d bytes", ErrMalformed, MaxBody)
+		return nil, none, fmt.Errorf("%w: body over %d bytes", ErrMalformed, MaxBody)
 	}
 	if in.Addr.Seq == 1 && in.Prev != ([32]byte{}) {
-		return nil, fmt.Errorf("%w: sequence 1 has no previous object", ErrMalformed)
+		return nil, none, fmt.Errorf("%w: sequence 1 has no previous object", ErrMalformed)
 	}
 	m := Meta{
 		V: version, Kind: in.Addr.Kind.String(), Link: in.Addr.Link.String(), Seq: in.Addr.Seq,
@@ -149,10 +157,10 @@ func Seal(signer *Signer, to *EncryptionKey, in SealInput) ([]byte, error) {
 	}
 	mb, err := json.Marshal(m)
 	if err != nil {
-		return nil, err
+		return nil, none, err
 	}
 	if len(mb) > MaxMeta {
-		return nil, fmt.Errorf("%w: meta too large", ErrMalformed)
+		return nil, none, fmt.Errorf("%w: meta too large", ErrMalformed)
 	}
 	hdr := header(in.Addr.Kind, to.id)
 	signed := binary.BigEndian.AppendUint32(nil, uint32(len(mb)))
@@ -162,9 +170,9 @@ func Seal(signer *Signer, to *EncryptionKey, in SealInput) ([]byte, error) {
 	kdf, aead := suite()
 	ct, err := hpke.Seal(to.k, kdf, aead, bind(infoLabel, hdr, in.Addr), append(signed, sig...))
 	if err != nil {
-		return nil, err
+		return nil, none, err
 	}
-	return append(hdr, ct...), nil
+	return append(hdr, ct...), digest(hdr, in.Addr, signed), nil
 }
 
 // Opened is a verified object.
