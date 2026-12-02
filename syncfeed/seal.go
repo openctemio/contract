@@ -26,6 +26,10 @@ const (
 	// KindHello is the edge's answer to a pairing offer: its public keys,
 	// sealed to the platform. Its sequence number is always 1.
 	KindHello Kind = 0x03
+	// KindIndex is the writer's index of its pages: the first page it still
+	// holds and the last it wrote. It is the one object a writer replaces;
+	// its sequence number is always 1 (IndexName).
+	KindIndex Kind = 0x04
 )
 
 func (k Kind) String() string {
@@ -36,11 +40,13 @@ func (k Kind) String() string {
 		return "scope"
 	case KindHello:
 		return "hello"
+	case KindIndex:
+		return "index"
 	}
 	return fmt.Sprintf("kind(%d)", byte(k))
 }
 
-func (k Kind) valid() bool { return k == KindPage || k == KindScope || k == KindHello }
+func (k Kind) valid() bool { return k >= KindPage && k <= KindIndex }
 
 // Limits.
 const (

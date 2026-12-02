@@ -16,10 +16,13 @@ import (
 //	l/<token>/r/<seq>   page (edge writes, relay reads)
 //	l/<token>/s/<seq>   scope document (relay writes, edge reads)
 //	l/<token>/h/<seq>   hello (edge writes once, relay reads)
+//	l/<token>/i/<1>     index of pages (edge replaces, relay reads)
 //	p/<offer token>     pairing offer (relay writes, edge reads)
 //
-// Every name is written once: a writer never replaces an object (it uses a
-// conditional create), and a reader takes only the next sequence number.
+// Every name but the index is written once: a writer never replaces an
+// object (it uses a conditional create), and a reader takes only the next
+// sequence number. A mailbox has no listing: the index says which pages
+// exist.
 
 const seqDigits = 20
 
@@ -37,6 +40,8 @@ func kindDir(k Kind) string {
 		return "s"
 	case KindHello:
 		return "h"
+	case KindIndex:
+		return "i"
 	}
 	return ""
 }
@@ -86,7 +91,7 @@ func ValidName(s string) bool {
 	case len(parts) == 2 && parts[0] == "p":
 		return isHex(parts[1], 32)
 	case len(parts) == 4 && parts[0] == "l" && isHex(parts[1], 32):
-		if parts[2] != "r" && parts[2] != "s" && parts[2] != "h" || len(parts[3]) != seqDigits {
+		if parts[2] != "r" && parts[2] != "s" && parts[2] != "h" && parts[2] != "i" || len(parts[3]) != seqDigits {
 			return false
 		}
 		for _, c := range parts[3] {
@@ -109,4 +114,47 @@ func isHex(s string, n int) bool {
 		}
 	}
 	return true
+}
+
+// IndexName is the name of a link's page index.
+func IndexName(link LinkID) string {
+	return ObjectName(Address{Kind: KindIndex, Link: link, Seq: 1})
+}
+
+// IsIndexName reports whether name is an index name (the only name a
+// mailbox lets its writer replace).
+func IsIndexName(name string) bool {
+	parts := strings.Split(name, "/")
+	return ValidName(name) && len(parts) == 4 && parts[2] == "i" && parts[3] == fmt.Sprintf("%0*d", seqDigits, 1)
+}
+
+// Writer is who may write a name: the edge (pages, hello, index) or the
+// platform through its relay (scope documents, pairing offers). Mailbox
+// backends give each side a credential for its own names only.
+type Writer int
+
+// Writers.
+const (
+	WriterNone Writer = iota
+	WriterEdge
+	WriterPlatform
+)
+
+// WriterOf returns who may write name (WriterNone for a name this contract
+// does not produce).
+func WriterOf(name string) Writer {
+	if !ValidName(name) {
+		return WriterNone
+	}
+	parts := strings.Split(name, "/")
+	if parts[0] == "p" {
+		return WriterPlatform
+	}
+	switch parts[2] {
+	case "r", "h", "i":
+		return WriterEdge
+	case "s":
+		return WriterPlatform
+	}
+	return WriterNone
 }

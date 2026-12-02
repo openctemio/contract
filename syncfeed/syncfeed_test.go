@@ -426,3 +426,47 @@ func TestPageSourceID(t *testing.T) {
 		}
 	}
 }
+
+func TestIndex(t *testing.T) {
+	edge, plat := newParty(t), newParty(t)
+	l := link(t)
+	n := IndexName(l)
+	if !IsIndexName(n) || IsIndexName(ObjectName(Address{KindPage, l, 1})) || !ValidName(n) {
+		t.Fatalf("index name %q", n)
+	}
+	obj, err := SealIndex(edge.sign, plat.dec.Public(), l, Index{First: 3, Last: 9}, t0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keys, peer := []*DecryptionKey{plat.dec}, pin(t, edge)
+	idx, at, err := OpenIndex(keys, peer, l, obj, time.Time{}, t0)
+	if err != nil || idx.First != 3 || idx.Last != 9 || !at.Equal(t0) {
+		t.Fatalf("%+v %v", idx, err)
+	}
+	if _, _, err := OpenIndex(keys, peer, l, obj, t0.Add(time.Second), t0); !errors.Is(err, ErrClock) {
+		t.Fatalf("older index accepted: %v", err)
+	}
+	if _, _, err := OpenIndex(keys, pin(t, newParty(t)), l, obj, time.Time{}, t0); !errors.Is(err, ErrSignature) {
+		t.Fatalf("index from another writer: %v", err)
+	}
+	if _, err := SealIndex(edge.sign, plat.dec.Public(), l, Index{First: 5, Last: 2}, t0); err == nil {
+		t.Fatal("first after last")
+	}
+}
+
+func TestWriterOf(t *testing.T) {
+	l := link(t)
+	off, _ := OfferName("0123-4567-89AB-CDEF")
+	for name, want := range map[string]Writer{
+		ObjectName(Address{KindPage, l, 1}):  WriterEdge,
+		ObjectName(Address{KindHello, l, 1}): WriterEdge,
+		IndexName(l):                         WriterEdge,
+		ObjectName(Address{KindScope, l, 1}): WriterPlatform,
+		off:                                  WriterPlatform,
+		"../x":                               WriterNone,
+	} {
+		if got := WriterOf(name); got != want {
+			t.Errorf("WriterOf(%s) = %d", name, got)
+		}
+	}
+}
