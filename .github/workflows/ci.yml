@@ -66,6 +66,29 @@ jobs:
           go vet ./...
           go test -race ./...
 
+  # sync-feed/v1 uses crypto/hpke (Go 1.26), so it is its own module.
+  test-syncfeed:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        go-version: ['1.26', '1.27']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go-version }}
+          cache: true
+          cache-dependency-path: syncfeed/go.sum
+
+      - name: Build and test
+        working-directory: syncfeed
+        run: |
+          go build ./...
+          go vet ./...
+          go test -race ./...
+          for f in FuzzOpen FuzzDecodePage FuzzOpenOffer; do go test -run '^$' -fuzz "^$f\$" -fuzztime 15s .; done
+
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -105,4 +128,11 @@ jobs:
         with:
           version: ${{ env.GOLANGCI_LINT_VERSION }}
           working-directory: transfer
+          args: --config=${{ github.workspace }}/.golangci.yml
+
+      - name: Run golangci-lint (syncfeed module)
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: ${{ env.GOLANGCI_LINT_VERSION }}
+          working-directory: syncfeed
           args: --config=${{ github.workspace }}/.golangci.yml
