@@ -4,6 +4,11 @@ All notable changes to this module. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+### Added: secretref kind connector_key
+
+- Kind `connector_key` (class target): the API key pair of a system of the organization's own that a connector reads, entered in the console. `Ref` is the integration id; consumer `connector` (the sensor's command handler, never a tool process); audience `endpoint` (only the endpoint the signed job names); always required, local policy `never`. Value `ConnectorKey{access_key, secret_key}`: both present, at most 512 bytes, printable ASCII without spaces or header separators; it never prints its keys.
+- An older sensor refuses a job that requires this kind (`secret_kind_unsupported`), as for any kind it does not know.
+
 ### Added: syncfeed (sync-feed/v1)
 
 - New module `github.com/openctemio/contract/syncfeed` (Go 1.26, depends only on the root module): the contract between an attack-surface source outside a customer network and a platform inside it. Neither side listens on a port: objects pass through a mailbox (an object store bucket, an HTTPS outbox, a directory).
