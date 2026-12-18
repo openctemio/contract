@@ -53,11 +53,19 @@ const (
 	// pool id of the job's egress block; the value is an EgressProxy. The
 	// sensor's egress forwarder consumes it; it never reaches a tool.
 	KindEgressProxy = "egress_proxy"
+	// KindConnectorKey is the API key pair of a system of the organization's
+	// own that a connector reads (a vulnerability management server, for
+	// one), entered in the console. Ref is the integration id; the value is
+	// a ConnectorKey. The sensor's connector handler consumes it, never a
+	// tool, and sends it only to the endpoint the signed job names. Class
+	// target: it is delivered only to the sensor the organization chose for
+	// that integration, and never replaced by a local value.
+	KindConnectorKey = "connector_key"
 )
 
 // KnownKind reports whether kind is a kind of this version.
 func KnownKind(kind string) bool {
-	return kind == KindProviderKey || kind == KindEgressProxy
+	return kind == KindProviderKey || kind == KindEgressProxy || kind == KindConnectorKey
 }
 
 // Classes of secret: what a value opens. The class, not the vendor or the
@@ -87,6 +95,8 @@ func ClassOf(kind string) string {
 	switch kind {
 	case KindProviderKey, KindEgressProxy:
 		return ClassProvider
+	case KindConnectorKey:
+		return ClassTarget
 	}
 	return ""
 }
@@ -97,6 +107,10 @@ const (
 	ConsumerTool = "tool"
 	// ConsumerForwarder: the sensor's egress forwarder of the job.
 	ConsumerForwarder = "forwarder"
+	// ConsumerConnector: the sensor's handler of the job's command (a
+	// connector that talks to the organization's own system), never a tool
+	// process.
+	ConsumerConnector = "connector"
 )
 
 // ConsumerOf is the consumer of a known kind ("" for an unknown kind).
@@ -106,6 +120,8 @@ func ConsumerOf(kind string) string {
 		return ConsumerTool
 	case KindEgressProxy:
 		return ConsumerForwarder
+	case KindConnectorKey:
+		return ConsumerConnector
 	}
 	return ""
 }
@@ -130,11 +146,13 @@ func knownLocal(l string) bool { return l == LocalAllow || l == LocalNever || l 
 // provider id; the egress pool's audience is AudiencePool (the forwarder
 // sends the credentials to the pool's endpoints only); a target credential's
 // audience is AudienceTargets (the task's own targets that are also in the
-// credential's asset binding).
+// credential's asset binding); a connector key's audience is
+// AudienceEndpoint (only the endpoint the signed job names).
 const (
 	AudienceProviderPrefix = "provider:"
 	AudiencePool           = "pool"
 	AudienceTargets        = "targets"
+	AudienceEndpoint       = "endpoint"
 )
 
 // AudienceProvider is the audience of provider id's key.
@@ -208,7 +226,7 @@ type Ref struct {
 	// Class is the kind's class (Class* constants): ClassOf a known kind.
 	Class string `json:"class"`
 	// Ref names the stored value: the provider id for KindProviderKey, the
-	// pool id for KindEgressProxy.
+	// pool id for KindEgressProxy, the integration id for KindConnectorKey.
 	Ref string `json:"ref"`
 	// Slot is the tool's credential slot the value fills (the name the
 	// tool's manifest declares); empty for a forwarder kind.
@@ -273,6 +291,16 @@ func (r Ref) Validate() error {
 		}
 		if r.Local != LocalNever {
 			return invalid("ref %s: the proxy pool's credentials have no local value", r.ID)
+		}
+	case KindConnectorKey:
+		if r.Slot != "" || r.Consumer != ConsumerConnector {
+			return invalid("ref %s: a connector key goes to the connector handler only", r.ID)
+		}
+		if len(r.Audience) != 1 || r.Audience[0] != AudienceEndpoint {
+			return invalid("ref %s: a connector key's audience is the job's endpoint", r.ID)
+		}
+		if r.Local != LocalNever || !r.Required {
+			return invalid("ref %s: a connector key is required and has no local value", r.ID)
 		}
 	default:
 		if r.Consumer != ConsumerTool && r.Consumer != ConsumerForwarder {
