@@ -1,0 +1,40 @@
+{
+  "description": "No DS at the parent.",
+  "input": {
+    "domain": "example.com",
+    "sets": [
+      "dnssec"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "SOA . +dnssec",
+      "ad": true,
+      "records": [
+        ". SOA a.root-servers.net nstld.verisign-grs.com 2027030100 1800 900 604800 86400"
+      ]
+    },
+    {
+      "ask": "DS example.com +dnssec",
+      "ad": true
+    },
+    {
+      "ask": "DNSKEY example.com +dnssec"
+    },
+    {
+      "ask": "SOA example.com +dnssec",
+      "records": [
+        "example.com SOA ns1.example.com hostmaster.example.com 7 7200 900 1209600 300"
+      ]
+    }
+  ],
+  "asked": [
+    "SOA . +dnssec",
+    "DS example.com +dnssec",
+    "DNSKEY example.com +dnssec",
+    "SOA example.com +dnssec"
+  ],
+  "not_asked": [],
+  "incomplete": [],
+  "validates": "yes"
+}

@@ -1,0 +1,40 @@
+{
+  "description": "A look-alike with an IPv6 address only.",
+  "input": {
+    "domain": "examp1e.com",
+    "sets": [
+      "presence"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "NS examp1e.com",
+      "records": [
+        "examp1e.com NS ns1.example.net"
+      ]
+    },
+    {
+      "ask": "A examp1e.com"
+    },
+    {
+      "ask": "AAAA examp1e.com",
+      "records": [
+        "examp1e.com AAAA 2001:db8::1"
+      ]
+    },
+    {
+      "ask": "MX examp1e.com",
+      "records": [
+        "examp1e.com MX 10 mx.examp1e.com"
+      ]
+    }
+  ],
+  "asked": [
+    "NS examp1e.com",
+    "A examp1e.com",
+    "AAAA examp1e.com",
+    "MX examp1e.com"
+  ],
+  "not_asked": [],
+  "incomplete": []
+}

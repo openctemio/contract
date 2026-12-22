@@ -1,0 +1,65 @@
+{
+  "description": "The resolver stops answering: after five questions in a row the job ends.",
+  "input": {
+    "domain": "example.com",
+    "names": [
+      "h1.example.com",
+      "h2.example.com",
+      "h3.example.com",
+      "h4.example.com",
+      "h5.example.com",
+      "h6.example.com",
+      "h7.example.com",
+      "h8.example.com"
+    ],
+    "sets": [
+      "email",
+      "delegation"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "MX example.com"
+    },
+    {
+      "ask": "TXT example.com"
+    },
+    {
+      "ask": "TXT _dmarc.example.com"
+    },
+    {
+      "ask": "A h1.example.com",
+      "fail": "timeout"
+    },
+    {
+      "ask": "A h2.example.com",
+      "fail": "timeout"
+    },
+    {
+      "ask": "A h3.example.com",
+      "fail": "timeout"
+    },
+    {
+      "ask": "A h4.example.com",
+      "fail": "timeout"
+    },
+    {
+      "ask": "A h5.example.com",
+      "fail": "timeout"
+    }
+  ],
+  "asked": [
+    "MX example.com",
+    "TXT example.com",
+    "TXT _dmarc.example.com",
+    "A h1.example.com",
+    "A h2.example.com",
+    "A h3.example.com",
+    "A h4.example.com",
+    "A h5.example.com"
+  ],
+  "not_asked": [],
+  "incomplete": [
+    "delegation: silent"
+  ]
+}

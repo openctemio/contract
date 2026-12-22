@@ -1,0 +1,31 @@
+{
+  "description": "An alias whose target's domain nobody registered.",
+  "input": {
+    "domain": "example.com",
+    "names": [
+      "shop.example.com"
+    ],
+    "sets": [
+      "delegation"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "A shop.example.com",
+      "rcode": "NXDOMAIN",
+      "records": [
+        "shop.example.com CNAME a.gone-example.net"
+      ]
+    },
+    {
+      "ask": "NS gone-example.net",
+      "rcode": "NXDOMAIN"
+    }
+  ],
+  "asked": [
+    "A shop.example.com",
+    "NS gone-example.net"
+  ],
+  "not_asked": [],
+  "incomplete": []
+}

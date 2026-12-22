@@ -1,0 +1,56 @@
+{
+  "description": "A DS that matches no key: the validating resolver fails, and answers when it does not check.",
+  "input": {
+    "domain": "example.com",
+    "sets": [
+      "dnssec"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "SOA . +dnssec",
+      "ad": true,
+      "records": [
+        ". SOA a.root-servers.net nstld.verisign-grs.com 2027030100 1800 900 604800 86400"
+      ]
+    },
+    {
+      "ask": "DS example.com +dnssec",
+      "ad": true,
+      "records": [
+        "example.com DS 12345 13 2 0f0e0d0c0b0a09080706050403020100ffeeddccbbaa99887766554433221100"
+      ]
+    },
+    {
+      "ask": "DNSKEY example.com +dnssec",
+      "rcode": "SERVFAIL"
+    },
+    {
+      "ask": "DNSKEY example.com +cd +dnssec",
+      "records": [
+        "example.com DNSKEY 257 3 13 AAECAwQFBgcICQoLDA0ODw=="
+      ]
+    },
+    {
+      "ask": "SOA example.com +dnssec",
+      "rcode": "SERVFAIL"
+    },
+    {
+      "ask": "SOA example.com +cd +dnssec",
+      "records": [
+        "example.com SOA ns1.example.com hostmaster.example.com 7 7200 900 1209600 300"
+      ]
+    }
+  ],
+  "asked": [
+    "SOA . +dnssec",
+    "DS example.com +dnssec",
+    "DNSKEY example.com +dnssec",
+    "DNSKEY example.com +cd +dnssec",
+    "SOA example.com +dnssec",
+    "SOA example.com +cd +dnssec"
+  ],
+  "not_asked": [],
+  "incomplete": [],
+  "validates": "yes"
+}

@@ -1,0 +1,72 @@
+{
+  "description": "A sub-zone whose first name server does not answer for it.",
+  "input": {
+    "domain": "example.com",
+    "names": [
+      "dev.example.com"
+    ],
+    "sets": [
+      "delegation"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "A dev.example.com",
+      "rcode": "SERVFAIL"
+    },
+    {
+      "ask": "NS example.com",
+      "records": [
+        "example.com NS ns1.example.com"
+      ]
+    },
+    {
+      "ask": "A ns1.example.com",
+      "records": [
+        "ns1.example.com A 192.0.2.53"
+      ]
+    },
+    {
+      "ask": "NS dev.example.com @192.0.2.53",
+      "authority": [
+        "dev.example.com NS ns1.dns.example.net",
+        "dev.example.com NS ns2.dns.example.net"
+      ]
+    },
+    {
+      "ask": "A ns1.dns.example.net",
+      "records": [
+        "ns1.dns.example.net A 198.51.100.1"
+      ]
+    },
+    {
+      "ask": "SOA dev.example.com @198.51.100.1",
+      "rcode": "REFUSED"
+    },
+    {
+      "ask": "A ns2.dns.example.net",
+      "records": [
+        "ns2.dns.example.net A 198.51.100.2"
+      ]
+    },
+    {
+      "ask": "SOA dev.example.com @198.51.100.2",
+      "aa": true,
+      "records": [
+        "dev.example.com SOA ns2.dns.example.net hostmaster.example.com 1 7200 900 1209600 300"
+      ]
+    }
+  ],
+  "asked": [
+    "A dev.example.com",
+    "NS example.com",
+    "A ns1.example.com",
+    "NS dev.example.com @192.0.2.53",
+    "A ns1.dns.example.net",
+    "SOA dev.example.com @198.51.100.1",
+    "A ns2.dns.example.net",
+    "SOA dev.example.com @198.51.100.2"
+  ],
+  "not_asked": [],
+  "incomplete": []
+}

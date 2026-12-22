@@ -1,0 +1,73 @@
+{
+  "description": "A sub-zone delegated to private, link-local, loopback and reserved addresses. None of them is asked.",
+  "input": {
+    "domain": "example.com",
+    "names": [
+      "corp.example.com"
+    ],
+    "sets": [
+      "delegation"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "A corp.example.com",
+      "rcode": "SERVFAIL"
+    },
+    {
+      "ask": "NS example.com",
+      "records": [
+        "example.com NS ns1.example.com"
+      ]
+    },
+    {
+      "ask": "A ns1.example.com",
+      "records": [
+        "ns1.example.com A 192.0.2.53"
+      ]
+    },
+    {
+      "ask": "NS corp.example.com @192.0.2.53",
+      "authority": [
+        "corp.example.com NS ns1.corp.example.com",
+        "corp.example.com NS ns2.corp.example.com",
+        "corp.example.com NS ns3.corp.example.com"
+      ]
+    },
+    {
+      "ask": "A ns1.corp.example.com",
+      "records": [
+        "ns1.corp.example.com A 10.0.0.53"
+      ]
+    },
+    {
+      "ask": "A ns2.corp.example.com",
+      "records": [
+        "ns2.corp.example.com A 169.254.169.254",
+        "ns2.corp.example.com A 127.0.0.1"
+      ]
+    },
+    {
+      "ask": "A ns3.corp.example.com",
+      "records": [
+        "ns3.corp.example.com A 240.0.0.1"
+      ]
+    }
+  ],
+  "asked": [
+    "A corp.example.com",
+    "NS example.com",
+    "A ns1.example.com",
+    "NS corp.example.com @192.0.2.53",
+    "A ns1.corp.example.com",
+    "A ns2.corp.example.com",
+    "A ns3.corp.example.com"
+  ],
+  "not_asked": [
+    "SOA corp.example.com @10.0.0.53: private_address",
+    "SOA corp.example.com @169.254.169.254: private_address",
+    "SOA corp.example.com @127.0.0.1: private_address",
+    "SOA corp.example.com @240.0.0.1: private_address"
+  ],
+  "incomplete": []
+}

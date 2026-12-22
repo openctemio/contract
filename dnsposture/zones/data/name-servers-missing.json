@@ -1,0 +1,46 @@
+{
+  "description": "A delegation whose name servers do not exist, in a domain nobody registered.",
+  "input": {
+    "domain": "example.com",
+    "names": [
+      "lab.example.com"
+    ],
+    "sets": [
+      "delegation"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "A lab.example.com",
+      "rcode": "NXDOMAIN"
+    },
+    {
+      "ask": "NS lab.example.com",
+      "records": [
+        "lab.example.com NS ns1.gone-example.net",
+        "lab.example.com NS ns2.gone-example.net"
+      ]
+    },
+    {
+      "ask": "A ns1.gone-example.net",
+      "rcode": "NXDOMAIN"
+    },
+    {
+      "ask": "A ns2.gone-example.net",
+      "rcode": "NXDOMAIN"
+    },
+    {
+      "ask": "NS gone-example.net",
+      "rcode": "NXDOMAIN"
+    }
+  ],
+  "asked": [
+    "A lab.example.com",
+    "NS lab.example.com",
+    "A ns1.gone-example.net",
+    "A ns2.gone-example.net",
+    "NS gone-example.net"
+  ],
+  "not_asked": [],
+  "incomplete": []
+}
