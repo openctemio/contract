@@ -28,7 +28,7 @@ func notAsked(o dnsposture.Output) []string {
 	var out []string
 	for _, a := range o.Answers {
 		if a.State == dnsposture.StateNotAsked {
-			out = append(out, a.Question.String()+": "+a.Reason)
+			out = append(out, a.String()+": "+a.Reason)
 		}
 	}
 	return out
@@ -166,10 +166,15 @@ func TestStuckAskerDoesNotHoldTheJob(t *testing.T) {
 	if len(out.Answers) != dnsposture.MaxSilent {
 		t.Fatalf("%d answers, want %d", len(out.Answers), dnsposture.MaxSilent)
 	}
-	for _, s := range out.Sets {
-		if s.Complete || s.Reason != dnsposture.StopSilent {
-			t.Fatalf("set %+v", s)
+	// The e-mail set got its three questions, each of them failed; the sets
+	// after it were cut.
+	for _, a := range out.Answers {
+		if a.State != dnsposture.StateFailed || a.Reason != dnsposture.ReasonTimeout {
+			t.Fatalf("answer %+v", a)
 		}
+	}
+	if got := incomplete(out); !slices.Equal(got, []string{"caa: silent", "delegation: silent"}) {
+		t.Fatalf("incomplete %v", got)
 	}
 }
 

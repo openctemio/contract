@@ -155,6 +155,15 @@
       "attack": ["T1596.003"], "d3fend": ["D3-AI"], "capec": ["CAPEC-169"]
     },
     {
+      "id": "check.dns_posture", "major": 1, "status": "routed", "cross_cutting": true,
+      "name": "DNS posture", "description": "The DNS facts behind the platform's DNS checks for a root domain and names under it: where names point, whether delegations answer, mail records, DNSSEC chain, CAA and DKIM keys. Run by a platform-owned sensor, not as a workflow node; it asks a recursive resolver and, for a delegation that fails, public name servers of the zone. The answer is the typed output of package dnsposture (raw answers, never a judgement), not a CTIS document.",
+      "phase": "discover.passive", "tier_floor": 0,
+      "in_ports": ["root_domain"], "out_ports": ["root_domain"],
+      "params": [],
+      "outputs": [],
+      "attack": ["T1590.002", "T1596.001"], "d3fend": ["D3-NM"], "capec": ["CAPEC-309"]
+    },
+    {
       "id": "discover.hosts", "major": 1, "status": "routed",
       "name": "Host discovery", "description": "Find the live addresses of a range or an address list with light probes (ICMP echo or a TCP connection to a few common ports), before deeper scans.",
       "phase": "discover.active", "tier_floor": 1,

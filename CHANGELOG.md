@@ -4,6 +4,15 @@ All notable changes to this module. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+### Added: check.dns_posture@1 (DNS posture)
+
+- New capability `check.dns_posture@1` in the taxonomy: routed, cross-cutting (the platform's DNS checks run it on a platform-owned sensor; it is no workflow node), phase `discover.passive`, tier 0, in `root_domain`.
+- New package `dnsposture`: the input (`domain`, at most 50 `names` at or below it, `sets`, at most 75 `dkim_selectors`), the typed raw answers, and the collector (`Collect`) as pure code over an `Asker`: a sensor and a platform that asks its own resolver collect the same facts. Sets: `email`, `dnssec`, `presence`, `caa`, `delegation`, `dkim`.
+- Bounds: only names of the domain, or names an answer led to; a name server with a private or reserved address (`addrscope`) is reported as `private_address` and never asked; one collection takes at most 80 seconds, also when the zone is slow or the `Asker` hangs, and stops after five questions in a row without a response; a name server that did not answer is asked once. A set that was cut says so and why.
+- `Validate` and `Decode`: the platform replays the same rules over a sensor's answer. An answer the rules would not have asked for is dropped and counted, and a set that lacks an answer it needs is not complete.
+- `dnsposture/zones`: 21 recorded zones (input, replies, the questions asked in order) for the conformance tests of every implementation.
+- Additive: no existing package changes behaviour.
+
 ### Added: secretref kind connector_key
 
 - Kind `connector_key` (class target): the API key pair of a system of the organization's own that a connector reads, entered in the console. `Ref` is the integration id; consumer `connector` (the sensor's command handler, never a tool process); audience `endpoint` (only the endpoint the signed job names); always required, local policy `never`. Value `ConnectorKey{access_key, secret_key}`: both present, at most 512 bytes, printable ASCII without spaces or header separators; it never prints its keys.
