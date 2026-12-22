@@ -1,0 +1,36 @@
+{
+  "description": "A domain that receives no mail: the transport records are not asked.",
+  "input": {
+    "domain": "example.com",
+    "sets": [
+      "email"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "MX example.com",
+      "records": [
+        "example.com MX 0 ."
+      ]
+    },
+    {
+      "ask": "TXT example.com",
+      "records": [
+        "example.com TXT v=spf1 -all"
+      ]
+    },
+    {
+      "ask": "TXT _dmarc.example.com",
+      "records": [
+        "_dmarc.example.com TXT v=DMARC1; p=reject"
+      ]
+    }
+  ],
+  "asked": [
+    "MX example.com",
+    "TXT example.com",
+    "TXT _dmarc.example.com"
+  ],
+  "not_asked": [],
+  "incomplete": []
+}

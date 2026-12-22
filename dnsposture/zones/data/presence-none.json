@@ -1,0 +1,20 @@
+{
+  "description": "A name nobody registered: one question.",
+  "input": {
+    "domain": "examp1e.com",
+    "sets": [
+      "presence"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "NS examp1e.com",
+      "rcode": "NXDOMAIN"
+    }
+  ],
+  "asked": [
+    "NS examp1e.com"
+  ],
+  "not_asked": [],
+  "incomplete": []
+}

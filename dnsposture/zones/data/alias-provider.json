@@ -1,0 +1,46 @@
+{
+  "description": "An alias to a name a hosting provider no longer has. The provider's domain exists.",
+  "input": {
+    "domain": "example.com",
+    "names": [
+      "shop.example.com"
+    ],
+    "sets": [
+      "delegation"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "A shop.example.com",
+      "rcode": "NXDOMAIN",
+      "records": [
+        "shop.example.com CNAME edge.example.com",
+        "edge.example.com CNAME acme.apps.example.net"
+      ]
+    },
+    {
+      "ask": "NS example.net",
+      "records": [
+        "example.net NS ns1.example.net"
+      ]
+    },
+    {
+      "ask": "NS apps.example.net",
+      "records": [
+        "apps.example.net NS ns1.example.net"
+      ]
+    },
+    {
+      "ask": "NS acme.apps.example.net",
+      "rcode": "NXDOMAIN"
+    }
+  ],
+  "asked": [
+    "A shop.example.com",
+    "NS example.net",
+    "NS apps.example.net",
+    "NS acme.apps.example.net"
+  ],
+  "not_asked": [],
+  "incomplete": []
+}

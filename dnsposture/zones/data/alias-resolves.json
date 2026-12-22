@@ -1,0 +1,38 @@
+{
+  "description": "An alias that a third party answers for, and a name with its own address.",
+  "input": {
+    "domain": "example.com",
+    "names": [
+      "www.example.com",
+      "app.example.com"
+    ],
+    "sets": [
+      "delegation"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "A www.example.com",
+      "records": [
+        "www.example.com CNAME acme.apps.example.net",
+        "acme.apps.example.net A 192.0.2.80"
+      ]
+    },
+    {
+      "ask": "A app.example.com",
+      "records": [
+        "app.example.com A 192.0.2.81"
+      ]
+    },
+    {
+      "ask": "NS app.example.com"
+    }
+  ],
+  "asked": [
+    "A www.example.com",
+    "A app.example.com",
+    "NS app.example.com"
+  ],
+  "not_asked": [],
+  "incomplete": []
+}

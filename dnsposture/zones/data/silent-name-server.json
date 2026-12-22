@@ -1,0 +1,71 @@
+{
+  "description": "Two sub-zones on one name server that never answers: it is asked once in the job.",
+  "input": {
+    "domain": "example.com",
+    "names": [
+      "a.example.com",
+      "b.example.com"
+    ],
+    "sets": [
+      "delegation"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "A a.example.com",
+      "rcode": "SERVFAIL"
+    },
+    {
+      "ask": "NS example.com",
+      "records": [
+        "example.com NS ns1.example.com"
+      ]
+    },
+    {
+      "ask": "A ns1.example.com",
+      "records": [
+        "ns1.example.com A 192.0.2.53"
+      ]
+    },
+    {
+      "ask": "NS a.example.com @192.0.2.53",
+      "authority": [
+        "a.example.com NS ns1.dns.example.net"
+      ]
+    },
+    {
+      "ask": "A ns1.dns.example.net",
+      "records": [
+        "ns1.dns.example.net A 198.51.100.1"
+      ]
+    },
+    {
+      "ask": "SOA a.example.com @198.51.100.1",
+      "fail": "timeout"
+    },
+    {
+      "ask": "A b.example.com",
+      "rcode": "SERVFAIL"
+    },
+    {
+      "ask": "NS b.example.com @192.0.2.53",
+      "authority": [
+        "b.example.com NS ns1.dns.example.net"
+      ]
+    }
+  ],
+  "asked": [
+    "A a.example.com",
+    "NS example.com",
+    "A ns1.example.com",
+    "NS a.example.com @192.0.2.53",
+    "A ns1.dns.example.net",
+    "SOA a.example.com @198.51.100.1",
+    "A b.example.com",
+    "NS b.example.com @192.0.2.53"
+  ],
+  "not_asked": [
+    "SOA b.example.com @198.51.100.1: server_silent"
+  ],
+  "incomplete": []
+}

@@ -1,0 +1,39 @@
+{
+  "description": "The parent zone's own name server has a private address: no referral can be read.",
+  "input": {
+    "domain": "example.com",
+    "names": [
+      "dev.example.com"
+    ],
+    "sets": [
+      "delegation"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "A dev.example.com",
+      "rcode": "SERVFAIL"
+    },
+    {
+      "ask": "NS example.com",
+      "records": [
+        "example.com NS ns1.example.com"
+      ]
+    },
+    {
+      "ask": "A ns1.example.com",
+      "records": [
+        "ns1.example.com A 192.168.1.53"
+      ]
+    }
+  ],
+  "asked": [
+    "A dev.example.com",
+    "NS example.com",
+    "A ns1.example.com"
+  ],
+  "not_asked": [
+    "NS dev.example.com @192.168.1.53: private_address"
+  ],
+  "incomplete": []
+}

@@ -44,6 +44,7 @@ A capability is an act a scan tool performs. The capability carries the phase, t
 | [`lookup.rdap@1`](#lookuprdap1) | routed | discover.passive | T0 | `root_domain` | `root_domain` | T1596.002, T1590.001 | D3-AI |
 | [`lookup.asn@1`](#lookupasn1) | routed | discover.passive | T0 | `ip`, `cidr` | `ip`, `cidr` | T1590.005, T1596.002 | D3-AI, D3-NM |
 | [`lookup.ct@1`](#lookupct1) | routed | discover.passive | T0 | `root_domain` | `hostname` | T1596.003 | D3-AI |
+| [`check.dns_posture@1`](#checkdns_posture1) | routed | discover.passive | T0 | `root_domain` | `root_domain` | T1590.002, T1596.001 | D3-NM |
 | [`discover.hosts@1`](#discoverhosts1) | routed | discover.active | T1 | `ip`, `cidr` | `ip` | T1595.001, T1018 | D3-NM |
 | [`scan.ports@1`](#scanports1) | routed | discover.active | T1 | `hostname`, `ip` | `service`, `ip` | T1595.001, T1046 | D3-NM |
 | [`detect.services@1`](#detectservices1) | routed | discover.active | T1 | `service` | `service` | T1595.001, T1592.002 | D3-SWI |
@@ -225,6 +226,14 @@ Certificate Transparency lookup: Certificates that public Certificate Transparen
 - Status: routed; phase `discover.passive` (CTEM discovery); tier floor T0; cross-cutting (not a workflow node).
 - Ports: in `root_domain`, out `hostname`.
 - References: ATT&CK T1596.003; D3FEND D3-AI; CAPEC-169.
+
+### check.dns_posture@1
+
+DNS posture: The DNS facts behind the platform's DNS checks for a root domain and names under it: where names point, whether delegations answer, mail records, DNSSEC chain, CAA and DKIM keys. Run by a platform-owned sensor, not as a workflow node; it asks a recursive resolver and, for a delegation that fails, public name servers of the zone. The answer is the typed output of package dnsposture (raw answers, never a judgement), not a CTIS document.
+
+- Status: routed; phase `discover.passive` (CTEM discovery); tier floor T0; cross-cutting (not a workflow node).
+- Ports: in `root_domain`, out `root_domain`.
+- References: ATT&CK T1590.002, T1596.001; D3FEND D3-NM; CAPEC-309.
 
 ### discover.hosts@1
 

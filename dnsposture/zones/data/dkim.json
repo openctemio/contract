@@ -1,0 +1,44 @@
+{
+  "description": "Two keys, one of them revoked, one selector without a key, and the control question for a zone that answers every name.",
+  "input": {
+    "domain": "example.com",
+    "sets": [
+      "dkim"
+    ],
+    "dkim_selectors": [
+      "default",
+      "s1",
+      "old"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "TXT openctem-no-such-selector._domainkey.example.com",
+      "rcode": "NXDOMAIN"
+    },
+    {
+      "ask": "TXT default._domainkey.example.com",
+      "records": [
+        "default._domainkey.example.com TXT v=DKIM1; k=rsa; p=AAECAwQFBgcICQoLDA0ODw=="
+      ]
+    },
+    {
+      "ask": "TXT s1._domainkey.example.com",
+      "rcode": "NXDOMAIN"
+    },
+    {
+      "ask": "TXT old._domainkey.example.com",
+      "records": [
+        "old._domainkey.example.com TXT v=DKIM1; p="
+      ]
+    }
+  ],
+  "asked": [
+    "TXT openctem-no-such-selector._domainkey.example.com",
+    "TXT default._domainkey.example.com",
+    "TXT s1._domainkey.example.com",
+    "TXT old._domainkey.example.com"
+  ],
+  "not_asked": [],
+  "incomplete": []
+}

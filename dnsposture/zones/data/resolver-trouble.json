@@ -1,0 +1,41 @@
+{
+  "description": "Every kind of failure is an answer that says so.",
+  "input": {
+    "domain": "example.com",
+    "names": [
+      "a.example.com",
+      "b.example.com",
+      "c.example.com",
+      "d.example.com"
+    ],
+    "sets": [
+      "delegation"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "A a.example.com",
+      "fail": "timeout"
+    },
+    {
+      "ask": "A b.example.com",
+      "rcode": "REFUSED"
+    },
+    {
+      "ask": "A c.example.com",
+      "fail": "malformed"
+    },
+    {
+      "ask": "A d.example.com",
+      "fail": "network"
+    }
+  ],
+  "asked": [
+    "A a.example.com",
+    "A b.example.com",
+    "A c.example.com",
+    "A d.example.com"
+  ],
+  "not_asked": [],
+  "incomplete": []
+}

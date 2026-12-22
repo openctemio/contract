@@ -1,0 +1,48 @@
+{
+  "description": "CAA records of the parent name apply; a name with its own records does not look further.",
+  "input": {
+    "domain": "example.com",
+    "names": [
+      "a.b.example.com",
+      "own.example.com",
+      "c.b.example.com"
+    ],
+    "sets": [
+      "caa"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "CAA a.b.example.com"
+    },
+    {
+      "ask": "CAA b.example.com",
+      "rcode": "NXDOMAIN"
+    },
+    {
+      "ask": "CAA example.com",
+      "records": [
+        "example.com CAA 0 issue \"ca.example.net\"",
+        "example.com CAA 0 issuewild \";\""
+      ]
+    },
+    {
+      "ask": "CAA own.example.com",
+      "records": [
+        "own.example.com CAA 0 issue \"ca.example.org\""
+      ]
+    },
+    {
+      "ask": "CAA c.b.example.com"
+    }
+  ],
+  "asked": [
+    "CAA a.b.example.com",
+    "CAA b.example.com",
+    "CAA example.com",
+    "CAA own.example.com",
+    "CAA c.b.example.com"
+  ],
+  "not_asked": [],
+  "incomplete": []
+}

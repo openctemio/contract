@@ -1,0 +1,57 @@
+{
+  "description": "SPF with an include that includes its caller, no DMARC, no MTA-STS and no TLS-RPT.",
+  "input": {
+    "domain": "example.com",
+    "sets": [
+      "email"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "MX example.com",
+      "records": [
+        "example.com MX 10 mx.example.com"
+      ]
+    },
+    {
+      "ask": "TXT example.com",
+      "records": [
+        "example.com TXT site-verification=1",
+        "example.com TXT v=spf1 include:_spf.example.net include:%{i}.example.org a ?all"
+      ]
+    },
+    {
+      "ask": "TXT _spf.example.net",
+      "records": [
+        "_spf.example.net TXT v=spf1 include:example.com redirect=_more.example.net"
+      ]
+    },
+    {
+      "ask": "TXT _more.example.net",
+      "rcode": "NXDOMAIN"
+    },
+    {
+      "ask": "TXT _dmarc.example.com",
+      "rcode": "NXDOMAIN"
+    },
+    {
+      "ask": "TXT _mta-sts.example.com",
+      "rcode": "NXDOMAIN"
+    },
+    {
+      "ask": "TXT _smtp._tls.example.com",
+      "rcode": "NXDOMAIN"
+    }
+  ],
+  "asked": [
+    "MX example.com",
+    "TXT example.com",
+    "TXT _spf.example.net",
+    "TXT _more.example.net",
+    "TXT _dmarc.example.com",
+    "TXT _mta-sts.example.com",
+    "TXT _smtp._tls.example.com"
+  ],
+  "not_asked": [],
+  "incomplete": []
+}

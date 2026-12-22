@@ -1,0 +1,23 @@
+{
+  "description": "A CAA question that fails ends the search for that name: the parent's records may not apply.",
+  "input": {
+    "domain": "example.com",
+    "names": [
+      "a.example.com"
+    ],
+    "sets": [
+      "caa"
+    ]
+  },
+  "replies": [
+    {
+      "ask": "CAA a.example.com",
+      "rcode": "SERVFAIL"
+    }
+  ],
+  "asked": [
+    "CAA a.example.com"
+  ],
+  "not_asked": [],
+  "incomplete": []
+}
