@@ -272,6 +272,20 @@ func TestCheckInput(t *testing.T) {
 	}
 }
 
+// A public suffix is not told apart here (the package comment says who does).
+// If this ever fails, CheckInput learned to: change that comment too.
+func TestPublicSuffixIsLeftToSignerAndSensor(t *testing.T) {
+	for _, d := range []string{"co.uk", "com.vn"} {
+		in, err := dnsposture.CheckInput(dnsposture.Input{Domain: d, Names: []string{"example." + d}, Sets: []dnsposture.Set{dnsposture.SetEmail}})
+		if err != nil || in.Domain != d {
+			t.Errorf("%s: %+v %v", d, in, err)
+		}
+	}
+	if _, err := dnsposture.CheckInput(dnsposture.Input{Domain: "uk", Sets: []dnsposture.Set{dnsposture.SetEmail}}); !errors.Is(err, dnsposture.ErrInvalid) {
+		t.Errorf("a single label: %v", err)
+	}
+}
+
 // The platform does not trust the sensor's output: only answers the rules
 // would have asked for stay, and a set that lacks one is not complete.
 func TestValidate(t *testing.T) {

@@ -24,6 +24,12 @@
 //   - a failed question is reported as failed, never as "no record", and a set
 //     that was not finished says so: nothing may be concluded from it.
 //
+// What it cannot check: this module has no dependencies, so no public suffix
+// list. A public suffix such as "co.uk" looks like any domain of two labels
+// and CheckInput accepts it. Refusing one is a duty of both sides that have
+// the list: the signer before it signs a job, and the sensor before it asks
+// the first question.
+//
 // Stability: v1. The questions a set asks are part of v1: more questions mean
 // a new set, or an answer that is optional to its reader.
 package dnsposture
@@ -99,8 +105,8 @@ const (
 
 // Input is what one job asks.
 type Input struct {
-	// Domain is the registrable domain. The package has no public suffix
-	// list: the caller makes sure that it is one.
+	// Domain is the registrable domain, never a public suffix: the signer
+	// and the sensor each refuse one (see the package comment).
 	Domain string `json:"domain"`
 	// Names are the names to look at, each Domain or below it; empty means
 	// Domain itself. The sets email, dnssec and dkim look at Domain only.
